@@ -342,7 +342,7 @@ h1{margin:0;font-weight:900;font-size:clamp(48px,10vw,112px);line-height:.98;let
 </footer>
 <script>
 (function(){if(!document.documentElement.classList.contains('anima'))return;
-var io=new IntersectionObserver(function(es){var n=0;es.forEach(function(e){if(!e.isIntersecting)return;var el=e.target;el.style.transitionDelay=el.matches('.casa-telas>.fone-fig:not(.wa-fig)')?'0ms':(n++*140)+'ms';el.classList.add('visto');io.unobserve(el);});},{threshold:.18,rootMargin:'0px 0px -6% 0px'});
+var io=new IntersectionObserver(function(es){var n=0;es.forEach(function(e){if(!e.isIntersecting)return;var el=e.target;el.style.transitionDelay=el.matches('.casa-telas>.fone-fig:not(.wa-fig)')?'0ms':(n++*140)+'ms';el.classList.add('visto');io.unobserve(el);});},{threshold:.35,rootMargin:'0px 0px -22% 0px'});
 document.querySelectorAll('.fone-fig').forEach(function(el){io.observe(el)});})();
 </script>
 </body>
