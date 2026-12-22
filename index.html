@@ -153,6 +153,13 @@ h1{margin:0;font-weight:900;font-size:clamp(48px,10vw,112px);line-height:.98;let
 .casa-telas .wa-fig{grid-column:2}
 @media (max-width:1040px){.gesto,.gesto.sem-fone{grid-template-columns:minmax(0,1fr) minmax(0,320px)}.casa-telas{grid-template-columns:repeat(2,minmax(0,1fr))}.casa-telas .wa-fig{grid-column:1/-1;justify-self:center}}
 @media (max-width:760px){.gesto,.gesto.sem-fone{grid-template-columns:minmax(0,1fr)}.fone-fig{justify-self:center}}
+
+/* abertura: a frase "O conselheiro financeiro que você nunca teve" cabe na primeira tela, sem rolar, em qualquer
+   altura de tela (dono, 22/12: "senão a pessoa rola e passa reto"). Marca, espaço e título encolhem pela altura;
+   svh = a parte que o celular mostra com as barras do navegador à vista. */
+.abre{min-height:calc(100svh + 96px);padding-block:clamp(28px,7vh,96px);padding-block:clamp(28px,7svh,96px)}
+.abre .marca{width:min(clamp(200px,30vw,340px),40vh);width:min(clamp(200px,30vw,340px),40svh);margin-bottom:clamp(32px,9vh,184px);margin-bottom:clamp(32px,9svh,184px)}
+.abre h1{font-size:min(clamp(48px,10vw,112px),11vh);font-size:min(clamp(48px,10vw,112px),11svh)}
 </style>
 <style>
 @media (prefers-reduced-motion:no-preference){
@@ -172,9 +179,33 @@ h1{margin:0;font-weight:900;font-size:clamp(48px,10vw,112px);line-height:.98;let
 .anima .abre h1>.hl{animation-delay:.6s}
 .anima .abre .apoio{animation:sobe .9s cubic-bezier(.16,1,.3,1) .95s both}
 
-/* como funciona: os três passos entram um de cada vez, como os celulares */
-.anima .passo{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.16,1,.3,1)}
-.anima .passo.visto{opacity:1;transform:none}
+/* da segunda tela até o rodapé, todo texto entra em blocos, na ordem de leitura, quando chega à tela
+   (dono, 22/12: "não quero nenhuma página com texto chapado"). Ordem em cada tela: a anotação à mão, o título,
+   o destaque colorido do título, a frase de apoio, a explicação e o negrito dela, depois os itens um a um.
+   O --d (atraso do bloco) vem do script; o que fica dentro do bloco soma o seu atraso ao dele. */
+.anima .bl{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.16,1,.3,1);transition-delay:var(--d,0ms)}
+.anima .bl.visto{opacity:1;transform:none}
+/* títulos: sobem saindo de um desfoque; a palavra grande de cada gesto ("Entende.", "Acolhe."...) é o destaque */
+.anima h2.bl{transform:translateY(.45em);filter:blur(10px);transition-property:opacity,transform,filter;transition-duration:.8s,1s,.9s}
+.anima h2.bl.visto{filter:none}
+.anima .gesto h2.bl{transform:translateY(.35em) scale(.94);transform-origin:0 100%}
+.anima .gesto h2.bl.visto{transform:none}
+/* o trecho colorido do título entra depois do resto, como na abertura */
+.anima .bl .hl{position:relative;top:.35em;opacity:0;transition:opacity .8s ease,top 1s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--d,0ms) + 450ms)}
+.anima .bl.visto .hl{top:0;opacity:1}
+/* o negrito da explicação acende depois que o parágrafo chega */
+.anima .explica.bl b{transition:color .9s ease;transition-delay:calc(var(--d,0ms) + 650ms)}
+.anima .escura .explica.bl:not(.visto) b{color:var(--suave)}
+.anima .clara .explica.bl:not(.visto) b,.anima .gelo .explica.bl:not(.visto) b{color:var(--corpo)}
+/* planos: o selo "2 meses de presente" chega por último no cartão do Anual */
+.anima .plano-selo{opacity:0;transform:translateY(8px) scale(.85);transition:opacity .5s ease,transform .7s cubic-bezier(.34,1.56,.64,1);transition-delay:calc(var(--d,0ms) + 550ms)}
+.anima .plano.visto .plano-selo{opacity:1;transform:none}
+/* bancos: os logos entram um atrás do outro */
+.anima .bancos-fila>*{opacity:0;transform:translateX(-14px);transition:opacity .45s ease,transform .6s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--d,0ms) + 200ms + var(--k,0) * 70ms)}
+.anima .bancos.visto .bancos-fila>*{opacity:1;transform:none}
+/* botão: a anotação à mão do lado chega depois dele */
+.anima .acao.bl .mao{opacity:0;transition:opacity .8s ease;transition-delay:calc(var(--d,0ms) + 500ms)}
+.anima .acao.bl.visto .mao{opacity:1}
 }
 </style>
 <script>if(window.IntersectionObserver&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('anima')</script>
@@ -356,7 +387,14 @@ h1{margin:0;font-weight:900;font-size:clamp(48px,10vw,112px);line-height:.98;let
 <script>
 (function(){if(!document.documentElement.classList.contains('anima'))return;
 var io=new IntersectionObserver(function(es){var n=0;es.forEach(function(e){if(!e.isIntersecting)return;var el=e.target;el.style.transitionDelay=el.matches('.casa-telas>.fone-fig:not(.wa-fig)')?'0ms':(n++*140)+'ms';el.classList.add('visto');io.unobserve(el);});},{threshold:.35,rootMargin:'0px 0px -22% 0px'});
-document.querySelectorAll('.fone-fig,.passo').forEach(function(el){io.observe(el)});})();
+document.querySelectorAll('.fone-fig').forEach(function(el){io.observe(el)});
+var blocos=document.querySelectorAll('.tela:not(.abre) :is(.sobre,h2,.apoio,.explica,.passo,.casa-itens>div,.plano,.bancos,.acao,.confia,.faq details),.rodape p');
+var it=new IntersectionObserver(function(es){var n=0;es.forEach(function(e){if(!e.isIntersecting)return;var el=e.target;el.style.setProperty('--d',(n++*130)+'ms');el.classList.add('visto');it.unobserve(el);});},{threshold:0,rootMargin:'0px 0px -12% 0px'});
+blocos.forEach(function(el){el.classList.add('bl');it.observe(el)});
+document.querySelectorAll('.bancos-fila>*').forEach(function(el,i){el.style.setProperty('--k',i)});
+/* no fim da página o que sobrou entra de uma vez, em ordem (o rodapé nunca sobe acima da margem de baixo) */
+var fim=function(){if(innerHeight+scrollY<document.documentElement.scrollHeight-4)return;var n=0;document.querySelectorAll('.bl:not(.visto)').forEach(function(el){el.style.setProperty('--d',(n++*110)+'ms');el.classList.add('visto');it.unobserve(el)});};
+addEventListener('scroll',fim,{passive:true});})();
 </script>
 </body>
 </html>
