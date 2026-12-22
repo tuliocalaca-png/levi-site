@@ -157,12 +157,13 @@ h1{margin:0;font-weight:900;font-size:clamp(48px,10vw,112px);line-height:.98;let
 /* abertura: a frase "O conselheiro financeiro que você nunca teve" cabe na primeira tela, sem rolar, em qualquer
    altura de tela (dono, 22/12: "senão a pessoa rola e passa reto"). Marca, espaço e título encolhem pela altura;
    svh = a parte que o celular mostra com as barras do navegador à vista. */
-.abre{min-height:calc(100svh + 96px);padding-block:clamp(28px,7vh,96px);padding-block:clamp(28px,7svh,96px)}
-.abre .marca{width:min(clamp(200px,30vw,340px),40vh);width:min(clamp(200px,30vw,340px),40svh);margin-bottom:clamp(32px,9vh,184px);margin-bottom:clamp(32px,9svh,184px)}
-.abre h1{font-size:min(clamp(48px,10vw,112px),11vh);font-size:min(clamp(48px,10vw,112px),11svh)}
+.abre{min-height:calc(100svh + 96px);padding-block:clamp(16px,7vh,96px);padding-block:clamp(16px,7svh,96px)}
+.abre .marca{width:min(clamp(200px,30vw,340px),40vh);width:min(clamp(200px,30vw,340px),40svh);margin-bottom:clamp(16px,9vh,184px);margin-bottom:clamp(16px,9svh,184px)}
+.abre h1{font-size:min(clamp(48px,10vw,112px),11vh,13.5vw);font-size:min(clamp(48px,10vw,112px),11svh,13.5vw)}
+.abre .apoio{margin-top:min(24px,3.5vh);margin-top:min(24px,3.5svh);font-size:min(clamp(21px,3vw,30px),6vh);font-size:min(clamp(21px,3vw,30px),6svh)}
 </style>
 <style>
-@media (prefers-reduced-motion:no-preference){
+@media screen and (prefers-reduced-motion:no-preference){ /* só na tela: impresso ou salvo em PDF, tudo aparece */
 .anima .fone-fig{opacity:0;transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform 1.1s cubic-bezier(.16,1,.3,1);will-change:transform,opacity}
 .anima .wa-fig{transform:translateY(56px) scale(.96)}
 .anima .fone-fig:not(.wa-fig){transform:perspective(1100px) rotateX(32deg) translateY(36px);transform-origin:50% 100%;transition-duration:.8s,1.3s}
@@ -393,8 +394,11 @@ var it=new IntersectionObserver(function(es){var n=0;es.forEach(function(e){if(!
 blocos.forEach(function(el){el.classList.add('bl');it.observe(el)});
 document.querySelectorAll('.bancos-fila>*').forEach(function(el,i){el.style.setProperty('--k',i)});
 /* no fim da página o que sobrou entra de uma vez, em ordem (o rodapé nunca sobe acima da margem de baixo) */
-var fim=function(){if(innerHeight+scrollY<document.documentElement.scrollHeight-4)return;var n=0;document.querySelectorAll('.bl:not(.visto)').forEach(function(el){el.style.setProperty('--d',(n++*110)+'ms');el.classList.add('visto');it.unobserve(el)});};
-addEventListener('scroll',fim,{passive:true});})();
+var fim=function(){if(innerHeight+scrollY<document.documentElement.scrollHeight-4)return;var n=0;document.querySelectorAll('.bl:not(.visto)').forEach(function(el){var r=el.getBoundingClientRect();el.style.setProperty('--d',(r.bottom>0&&r.top<innerHeight?n++*110:0)+'ms');el.classList.add('visto');it.unobserve(el)});};
+addEventListener('scroll',fim,{passive:true});
+/* o rodapé fica na faixa de baixo da tela; um vigia próprio, sem a margem, garante que ele apareça */
+var ir=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('visto');it.unobserve(e.target);ir.unobserve(e.target);}});},{threshold:0});
+document.querySelectorAll('.rodape p').forEach(function(el){ir.observe(el)});})();
 </script>
 </body>
 </html>
