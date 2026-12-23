@@ -387,7 +387,8 @@ h1{margin:0;font-weight:900;font-size:clamp(48px,10vw,112px);line-height:.98;let
 </footer>
 <script>
 (function(){if(!document.documentElement.classList.contains('anima'))return;
-var io=new IntersectionObserver(function(es){var n=0;es.forEach(function(e){if(!e.isIntersecting)return;var el=e.target;el.style.transitionDelay=el.matches('.casa-telas>.fone-fig:not(.wa-fig)')?'0ms':(n++*140)+'ms';el.classList.add('visto');io.unobserve(el);});},{threshold:.35,rootMargin:'0px 0px -22% 0px'});
+/* conversa entra com 35% dela à vista, ou quando já ocupa mais da metade da área útil (celular deitado: a imagem é mais alta que a tela e os 35% nunca chegavam) */
+var io=new IntersectionObserver(function(es){var n=0;es.forEach(function(e){if(!e.isIntersecting||(e.intersectionRatio<.35&&e.intersectionRect.height<e.rootBounds.height*.55))return;var el=e.target;el.style.transitionDelay=el.matches('.casa-telas>.fone-fig:not(.wa-fig)')?'0ms':(n++*140)+'ms';el.classList.add('visto');io.unobserve(el);});},{threshold:[.1,.2,.3,.35],rootMargin:'0px 0px -22% 0px'});
 document.querySelectorAll('.fone-fig').forEach(function(el){io.observe(el)});
 var blocos=document.querySelectorAll('.tela:not(.abre) :is(.sobre,h2,.apoio,.explica,.passo,.casa-itens>div,.plano,.bancos,.acao,.confia,.faq details),.rodape p');
 var it=new IntersectionObserver(function(es){var n=0;es.forEach(function(e){if(!e.isIntersecting)return;var el=e.target;el.style.setProperty('--d',(n++*130)+'ms');el.classList.add('visto');it.unobserve(el);});},{threshold:0,rootMargin:'0px 0px -12% 0px'});
